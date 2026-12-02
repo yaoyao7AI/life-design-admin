@@ -1,4 +1,5 @@
 import type { IconName } from '../components/ui/Icon';
+import { PERMISSIONS } from '../auth/permissions';
 
 export interface NavItem {
   key: string;
@@ -6,6 +7,7 @@ export interface NavItem {
   path: string;
   icon?: IconName;
   placeholder?: boolean; // 占位（Coming Soon）
+  permission?: string;
 }
 
 export interface NavGroup {
@@ -13,6 +15,7 @@ export interface NavGroup {
   label: string;
   icon: IconName;
   children: NavItem[];
+  permission?: string;
 }
 
 /**
@@ -91,6 +94,17 @@ export const navGroups: NavGroup[] = [
   },
 ];
 
+/** 一级菜单：用户管理。需要系统中心权限。 */
+export const primaryNav: NavItem[] = [
+  {
+    key: 'users',
+    label: '用户管理',
+    path: '/users',
+    icon: 'users',
+    permission: PERMISSIONS.SYSTEM_ACCESS,
+  },
+];
+
 /** 独立于分组之外的其他模块（如遗留的肯定语后台）。 */
 export const standaloneNav: NavItem[] = [
   { key: 'affirmations', label: '肯定语管理', path: '/affirmations', icon: 'inbox' },
@@ -102,6 +116,7 @@ export interface FlatNav extends NavItem {
 }
 
 export const flatNav: FlatNav[] = [
+  ...primaryNav.map((n) => ({ ...n })),
   ...navGroups.flatMap((g) =>
     g.children.map((c) => ({ ...c, groupLabel: g.label }))
   ),

@@ -26,6 +26,8 @@ import EventsLayout from './pages/events/EventsLayout';
 import EventsHomePage from './pages/events/EventsHomePage';
 import EventsPlaceholderPage from './pages/events/EventsPlaceholderPage';
 import OrganizationsPage from './pages/events/OrganizationsPage';
+import UsersPage from './pages/users/UsersPage';
+import UserDetailPage from './pages/users/UserDetailPage';
 import { EventsAuthProvider } from './events-auth/EventsAuthContext';
 import './App.css';
 import './pages/Login/login.css';
@@ -51,6 +53,14 @@ function GrowthGuard() {
 function EventsGuard() {
   return (
     <PermissionRoute permission={PERMISSIONS.EVENTS_ACCESS}>
+      <Outlet />
+    </PermissionRoute>
+  );
+}
+
+function UsersGuard() {
+  return (
+    <PermissionRoute permission={PERMISSIONS.SYSTEM_ACCESS}>
       <Outlet />
     </PermissionRoute>
   );
@@ -119,6 +129,13 @@ function App() {
               </Route>
               <Route path="/create" element={<CreateAffirmation />} />
               <Route path="/edit/:id" element={<EditAffirmation />} />
+            </Route>
+
+            <Route element={<UsersGuard />}>
+              <Route element={<AdminLayout />}>
+                <Route path="/users" element={<UsersPage />} />
+                <Route path="/users/:id" element={<UserDetailPage />} />
+              </Route>
             </Route>
 
             {/* 探索运营中心（内部平台运营） */}

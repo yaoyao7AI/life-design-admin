@@ -19,6 +19,7 @@ export function hasPermission(
 export function hasAnyCenterAccess(permissions: string[] | undefined | null): boolean {
   return (
     hasPermission(permissions, PERMISSIONS.GROWTH_ACCESS) ||
-    hasPermission(permissions, PERMISSIONS.EVENTS_ACCESS)
+    hasPermission(permissions, PERMISSIONS.EVENTS_ACCESS) ||
+    hasPermission(permissions, PERMISSIONS.SYSTEM_ACCESS)
   );
 }

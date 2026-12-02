@@ -13,6 +13,7 @@ export default function ConsolePage() {
   const { currentUser, permissions, logout, hasPermission } = useAuth();
   const showGrowth = hasPermission(PERMISSIONS.GROWTH_ACCESS);
   const showEvents = hasPermission(PERMISSIONS.EVENTS_ACCESS);
+  const showUsers = hasPermission(PERMISSIONS.SYSTEM_ACCESS);
   const hasCenter = hasAnyCenterAccess(permissions);
 
   return (
@@ -61,6 +62,14 @@ export default function ConsolePage() {
                 description="管理主办方、活动、报名、审核与活动运营数据。"
                 icon="layers"
                 href="/events"
+              />
+            )}
+            {showUsers && (
+              <WorkspaceCard
+                title="用户管理"
+                description="查看 C 端用户资料、使用数据与会员状态。"
+                icon="users"
+                href="/users"
               />
             )}
           </div>

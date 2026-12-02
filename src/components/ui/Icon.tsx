@@ -26,7 +26,8 @@ export type IconName =
   | 'image'
   | 'settings'
   | 'bell'
-  | 'book-open';
+  | 'book-open'
+  | 'users';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   name: IconName;
@@ -126,6 +127,14 @@ const paths: Record<IconName, React.ReactNode> = {
     <>
       <path d="M2 4h8a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" />
       <path d="M22 4h-8a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h9z" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
     </>
   ),
 };
