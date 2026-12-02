@@ -15,9 +15,14 @@ import {
   EMPTY_TEXT,
   formatCount,
   formatDateTime,
+  formatDuration,
+  formatPlaceField,
+  formatPresenceTime,
+  formatRegion,
   membershipStatusLabel,
   membershipStatusTone,
   membershipTierLabel,
+  NO_DATA_TEXT,
 } from './userFormat';
 import '../growth/growth.css';
 import '../growth/editor.css';
@@ -61,11 +66,36 @@ function Stat({ label, value }: { label: string; value: number | null }) {
 }
 
 function Kv({ label, value }: { label: string; value: string }) {
+  const muted = value === EMPTY_TEXT || value === NO_DATA_TEXT || value === '未知';
   return (
     <>
       <div className="user-kv__label">{label}</div>
-      <div className="user-kv__value">{value}</div>
+      <div className={`user-kv__value${muted ? ' user-kv__value--muted' : ''}`}>{value}</div>
     </>
+  );
+}
+
+function ActivityField({ label, value }: { label: string; value: string }) {
+  const muted = value === NO_DATA_TEXT || value === '未知';
+  return (
+    <div className="user-activity-field">
+      <div className="user-activity-field__label">{label}</div>
+      <div className={`user-activity-field__value${muted ? ' user-activity-field__value--muted' : ''}`}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function ActivityMetric({ label, value }: { label: string; value: string }) {
+  const muted = value === NO_DATA_TEXT;
+  return (
+    <div className="user-activity-metric">
+      <div className="user-activity-metric__label">{label}</div>
+      <div className={`user-activity-metric__value${muted ? ' user-activity-metric__value--muted' : ''}`}>
+        {value}
+      </div>
+    </div>
   );
 }
 
@@ -160,6 +190,34 @@ export default function UserDetailPage() {
         </div>
       </section>
 
+      <section className="user-activity-card">
+        <div className="user-activity-card__title">用户详情 · 活跃情况</div>
+        <div className="user-activity-card__row">
+          <ActivityField
+            label="所在地区"
+            value={formatRegion(detail.country, detail.province, detail.city)}
+          />
+          <ActivityField label="最近登录" value={formatPresenceTime(detail.lastLoginAt)} />
+        </div>
+        <div className="user-activity-card__row">
+          <ActivityField label="最近活跃" value={formatPresenceTime(detail.lastActiveAt)} />
+        </div>
+        <div className="user-activity-card__metrics">
+          <ActivityMetric
+            label="累计活跃"
+            value={formatDuration(detail.totalActiveSeconds, detail.lastActiveAt)}
+          />
+          <ActivityMetric
+            label="近7天"
+            value={formatDuration(detail.activeSeconds7d, detail.lastActiveAt)}
+          />
+          <ActivityMetric
+            label="近30天"
+            value={formatDuration(detail.activeSeconds30d, detail.lastActiveAt)}
+          />
+        </div>
+      </section>
+
       <div className="user-tabs" role="tablist">
         {TABS.map((item) => (
           <button
@@ -184,7 +242,11 @@ export default function UserDetailPage() {
               <Kv label="手机号" value={detail.phone || EMPTY_TEXT} />
               <Kv label="昵称" value={displayName(detail.nickname)} />
               <Kv label="头像" value={detail.avatar ? '已设置' : '未设置'} />
-              <Kv label="注册时间" value={formatDateTime(detail.createdAt)} />
+              <Kv label="国家" value={formatPlaceField(detail.country)} />
+              <Kv label="省份" value={formatPlaceField(detail.province)} />
+              <Kv label="城市" value={formatPlaceField(detail.city)} />
+              <Kv label="地区更新时间" value={formatPresenceTime(detail.locationUpdatedAt)} />
+              <Kv label="注册时间" value={formatDateTime(detail.createdAt, NO_DATA_TEXT)} />
             </div>
             {detail.avatar && (
               <img

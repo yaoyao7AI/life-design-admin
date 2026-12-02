@@ -19,12 +19,30 @@ export interface UserMembership {
   endAt: string | null;
 }
 
+export interface UserPresence {
+  country: string | null;
+  province: string | null;
+  city: string | null;
+  lastLoginAt: string | null;
+  lastActiveAt: string | null;
+  totalActiveSeconds: number | null;
+  locationUpdatedAt: string | null;
+  activeSeconds7d: number | null;
+  activeSeconds30d: number | null;
+}
+
 export interface AdminUserListItem {
   id: string;
   phone: string | null;
   nickname: string | null;
   avatar: string | null;
   createdAt: string | null;
+  country: string | null;
+  province: string | null;
+  city: string | null;
+  lastLoginAt: string | null;
+  lastActiveAt: string | null;
+  totalActiveSeconds: number | null;
   counts: UserCounts;
   membership: UserMembership | null;
 }
@@ -35,6 +53,15 @@ export interface AdminUserDetail {
   nickname: string | null;
   avatar: string | null;
   createdAt: string | null;
+  country: string | null;
+  province: string | null;
+  city: string | null;
+  locationUpdatedAt: string | null;
+  lastLoginAt: string | null;
+  lastActiveAt: string | null;
+  totalActiveSeconds: number | null;
+  activeSeconds7d: number | null;
+  activeSeconds30d: number | null;
   vision: {
     boards: number | null;
     elements: number | null;

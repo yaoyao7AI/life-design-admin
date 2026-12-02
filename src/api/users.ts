@@ -6,6 +6,7 @@ import type {
   UserListQuery,
   UserListResult,
   UserMembership,
+  UserPresence,
 } from '../types/users';
 
 const USERS_BASE = '/api/admin/users';
@@ -79,15 +80,48 @@ const fromMembership = (raw: unknown): UserMembership | null => {
   return { tier, status, startAt, endAt };
 };
 
-const fromListItem = (raw: BackendRecord): AdminUserListItem => ({
-  id: toStr(raw.id),
-  phone: raw.phone == null || raw.phone === '' ? null : toStr(raw.phone),
-  nickname: raw.nickname == null || raw.nickname === '' ? null : toStr(raw.nickname),
-  avatar: raw.avatar == null || raw.avatar === '' ? null : toStr(raw.avatar),
-  createdAt: raw.created_at == null && raw.createdAt == null ? null : toStr(raw.created_at ?? raw.createdAt),
-  counts: fromCounts((raw.counts as BackendRecord) ?? emptyCounts()),
-  membership: fromMembership(raw.membership),
+const toNullableText = (value: unknown): string | null => {
+  if (value == null || value === '') return null;
+  const text = String(value).trim();
+  return text === '' ? null : text;
+};
+
+const toSeconds = (value: unknown): number | null => {
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+};
+
+const fromPresence = (raw: BackendRecord): UserPresence => ({
+  country: toNullableText(raw.country),
+  province: toNullableText(raw.province),
+  city: toNullableText(raw.city),
+  lastLoginAt: toNullableText(raw.last_login_at ?? raw.lastLoginAt),
+  lastActiveAt: toNullableText(raw.last_active_at ?? raw.lastActiveAt),
+  totalActiveSeconds: toSeconds(raw.total_active_seconds ?? raw.totalActiveSeconds),
+  locationUpdatedAt: toNullableText(raw.location_updated_at ?? raw.locationUpdatedAt),
+  activeSeconds7d: toSeconds(raw.active_seconds_7d ?? raw.activeSeconds7d),
+  activeSeconds30d: toSeconds(raw.active_seconds_30d ?? raw.activeSeconds30d),
 });
+
+const fromListItem = (raw: BackendRecord): AdminUserListItem => {
+  const presence = fromPresence(raw);
+  return {
+    id: toStr(raw.id),
+    phone: raw.phone == null || raw.phone === '' ? null : toStr(raw.phone),
+    nickname: raw.nickname == null || raw.nickname === '' ? null : toStr(raw.nickname),
+    avatar: raw.avatar == null || raw.avatar === '' ? null : toStr(raw.avatar),
+    createdAt: raw.created_at == null && raw.createdAt == null ? null : toStr(raw.created_at ?? raw.createdAt),
+    country: presence.country,
+    province: presence.province,
+    city: presence.city,
+    lastLoginAt: presence.lastLoginAt,
+    lastActiveAt: presence.lastActiveAt,
+    totalActiveSeconds: presence.totalActiveSeconds,
+    counts: fromCounts((raw.counts as BackendRecord) ?? emptyCounts()),
+    membership: fromMembership(raw.membership),
+  };
+};
 
 const asRecord = (value: unknown): BackendRecord =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as BackendRecord) : {};
@@ -98,12 +132,22 @@ const fromDetail = (raw: BackendRecord): AdminUserDetail => {
   const todos = asRecord(raw.todos);
   const knowledge = asRecord(raw.knowledge);
   const growth = asRecord(raw.growth);
+  const presence = fromPresence(raw);
   return {
     id: toStr(raw.id),
     phone: raw.phone == null || raw.phone === '' ? null : toStr(raw.phone),
     nickname: raw.nickname == null || raw.nickname === '' ? null : toStr(raw.nickname),
     avatar: raw.avatar == null || raw.avatar === '' ? null : toStr(raw.avatar),
     createdAt: raw.created_at == null && raw.createdAt == null ? null : toStr(raw.created_at ?? raw.createdAt),
+    country: presence.country,
+    province: presence.province,
+    city: presence.city,
+    locationUpdatedAt: presence.locationUpdatedAt,
+    lastLoginAt: presence.lastLoginAt,
+    lastActiveAt: presence.lastActiveAt,
+    totalActiveSeconds: presence.totalActiveSeconds,
+    activeSeconds7d: presence.activeSeconds7d,
+    activeSeconds30d: presence.activeSeconds30d,
     vision: {
       boards: toCount(vision.boards ?? vision.vision_boards),
       elements: toCount(vision.elements ?? vision.vision_elements),

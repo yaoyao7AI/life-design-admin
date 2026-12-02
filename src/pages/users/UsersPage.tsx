@@ -17,8 +17,12 @@ import {
   displayName,
   formatCount,
   formatDateTime,
+  formatDuration,
+  formatPresenceTime,
+  formatRegion,
   membershipStatusTone,
   membershipSummary,
+  NO_DATA_TEXT,
 } from './userFormat';
 import '../growth/growth.css';
 import './users.css';
@@ -107,8 +111,43 @@ export default function UsersPage() {
     {
       key: 'createdAt',
       header: '注册时间',
-      width: '170px',
+      width: '160px',
       render: (item) => <span className="metric">{formatDateTime(item.createdAt)}</span>,
+    },
+    {
+      key: 'region',
+      header: '所在地区',
+      width: '180px',
+      render: (item) => {
+        const region = formatRegion(item.country, item.province, item.city);
+        return (
+          <span className={region === NO_DATA_TEXT || region === '未知' ? 'metric metric--muted' : 'metric'}>
+            {region}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'lastLoginAt',
+      header: '最近登录',
+      width: '150px',
+      render: (item) => <span className="metric">{formatPresenceTime(item.lastLoginAt)}</span>,
+    },
+    {
+      key: 'lastActiveAt',
+      header: '最近活跃',
+      width: '150px',
+      render: (item) => <span className="metric">{formatPresenceTime(item.lastActiveAt)}</span>,
+    },
+    {
+      key: 'activeDuration',
+      header: '累计活跃',
+      width: '120px',
+      render: (item) => (
+        <span className="metric">
+          {formatDuration(item.totalActiveSeconds, item.lastActiveAt)}
+        </span>
+      ),
     },
     {
       key: 'vision',
@@ -237,7 +276,7 @@ export default function UsersPage() {
         </Button>
       </div>
 
-      <div className="ui-card" style={{ overflow: 'hidden' }}>
+      <div className="ui-card user-table-card">
         {error && (
           <div className="topic-error" style={{ padding: 'var(--space-4)' }}>
             <span>{error}</span>
