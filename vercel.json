@@ -1,12 +1,7 @@
 {
-  "buildCommand": "tsc && vite build --mode production-preview",
-  "outputDirectory": "dist",
   "build": {
     "env": {
-      "VITE_BASE_PATH": "/",
-      "VITE_AUTH_MOCK": "false",
-      "VITE_APP_ENV": "production-preview",
-      "VITE_API_BASE_URL": ""
+      "VITE_BASE_PATH": "/"
     }
   },
   "rewrites": [
