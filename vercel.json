@@ -1,18 +1,18 @@
 {
-  "buildCommand": "npm run build:staging",
+  "buildCommand": "tsc && vite build --mode production-preview",
   "outputDirectory": "dist",
   "build": {
     "env": {
       "VITE_BASE_PATH": "/",
       "VITE_AUTH_MOCK": "false",
-      "VITE_APP_ENV": "staging",
+      "VITE_APP_ENV": "production-preview",
       "VITE_API_BASE_URL": ""
     }
   },
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://staging-api.life-design.me/api/:path*"
+      "destination": "https://api.life-design.me/api/:path*"
     },
     {
       "source": "/(.*)",
