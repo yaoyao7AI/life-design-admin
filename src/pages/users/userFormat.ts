@@ -52,7 +52,7 @@ function placePart(value: string | null | undefined): string | null {
 
 export function formatPlaceField(value: string | null | undefined): string {
   const text = placePart(value);
-  if (!text) return NO_DATA_TEXT;
+  if (!text) return UNKNOWN_REGION;
   return text;
 }
 
@@ -62,7 +62,6 @@ export function formatRegion(
   city: string | null | undefined
 ): string {
   const parts = [placePart(country), placePart(province), placePart(city)];
-  if (parts.every((part) => part == null)) return NO_DATA_TEXT;
   if (parts.every((part) => part == null || part === UNKNOWN_REGION)) return UNKNOWN_REGION;
   return parts.filter((part): part is string => Boolean(part)).join(' · ');
 }

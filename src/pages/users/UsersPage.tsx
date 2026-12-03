@@ -22,7 +22,7 @@ import {
   formatRegion,
   membershipStatusTone,
   membershipSummary,
-  NO_DATA_TEXT,
+  UNKNOWN_REGION,
 } from './userFormat';
 import '../growth/growth.css';
 import './users.css';
@@ -121,7 +121,7 @@ export default function UsersPage() {
       render: (item) => {
         const region = formatRegion(item.country, item.province, item.city);
         return (
-          <span className={region === NO_DATA_TEXT || region === '未知' ? 'metric metric--muted' : 'metric'}>
+          <span className={region === UNKNOWN_REGION ? 'metric metric--muted' : 'metric'}>
             {region}
           </span>
         );
