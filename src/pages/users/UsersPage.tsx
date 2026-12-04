@@ -7,19 +7,27 @@ import {
   Icon,
   Input,
   Pagination,
+  Segmented,
   Select,
   Table,
   type Column,
 } from '../../components/ui';
 import { getAdminUsers, parseUsersApiError } from '../../api/users';
-import type { AdminUserListItem, UserCreatedSort } from '../../types/users';
+import type {
+  AccountTypeFilter,
+  AdminUserListItem,
+  UserClassification,
+  UserCreatedSort,
+} from '../../types/users';
 import {
+  accountTypeLabel,
   displayName,
   formatCount,
   formatDateTime,
   formatDuration,
   formatPresenceTime,
   formatRegion,
+  isTestAccount,
   membershipStatusTone,
   membershipSummary,
   UNKNOWN_REGION,
@@ -31,6 +39,11 @@ const PAGE_SIZE = 20;
 const SORT_OPTIONS = [
   { value: 'created_at_desc', label: '注册时间 · 最新' },
   { value: 'created_at_asc', label: '注册时间 · 最早' },
+];
+const ACCOUNT_TYPE_OPTIONS: Array<{ value: AccountTypeFilter; label: string }> = [
+  { value: 'all', label: '全部用户' },
+  { value: 'normal', label: '正式用户' },
+  { value: 'test', label: '测试账号' },
 ];
 
 function UserAvatar({ url, name }: { url: string | null; name: string | null }) {
@@ -46,14 +59,17 @@ export default function UsersPage() {
   const navigate = useNavigate();
   const [phone, setPhone] = useState('');
   const [nickname, setNickname] = useState('');
+  const [accountType, setAccountType] = useState<AccountTypeFilter>('all');
   const [sort, setSort] = useState<UserCreatedSort>('created_at_desc');
   const [page, setPage] = useState(1);
   const [list, setList] = useState<AdminUserListItem[]>([]);
   const [total, setTotal] = useState(0);
+  const [classification, setClassification] = useState<UserClassification | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const hasFilter = phone.trim() !== '' || nickname.trim() !== '';
+  const hasSearch = phone.trim() !== '' || nickname.trim() !== '';
+  const hasFilter = hasSearch || accountType !== 'all';
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -65,9 +81,11 @@ export default function UsersPage() {
         phone: phone.trim(),
         nickname: nickname.trim(),
         sort,
+        accountType,
       });
       setList(res.list);
       setTotal(res.total);
+      if (res.classification) setClassification(res.classification);
     } catch (err) {
       setError(parseUsersApiError(err));
       setList([]);
@@ -75,7 +93,7 @@ export default function UsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, phone, nickname, sort]);
+  }, [page, phone, nickname, sort, accountType]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -106,6 +124,16 @@ export default function UsersPage() {
             <div className="user-cell__muted">{item.phone || '未绑定手机号'}</div>
           </div>
         </div>
+      ),
+    },
+    {
+      key: 'accountType',
+      header: '账号类型',
+      width: '120px',
+      render: (item) => (
+        <Badge tone={isTestAccount(item.accountType) ? 'warning' : 'neutral'} dot>
+          {accountTypeLabel(item.accountType)}
+        </Badge>
       ),
     },
     {
@@ -231,7 +259,32 @@ export default function UsersPage() {
         description="查看 C 端用户资料与使用数据。列表手机号已脱敏。"
       />
 
+      <section className="user-summary" aria-label="用户数量统计">
+        <div className="user-stat">
+          <div className="user-stat__label">用户总数</div>
+          <div className="user-stat__value">{formatCount(classification?.all)}</div>
+        </div>
+        <div className="user-stat">
+          <div className="user-stat__label">正式用户</div>
+          <div className="user-stat__value">{formatCount(classification?.normal)}</div>
+        </div>
+        <div className="user-stat">
+          <div className="user-stat__label">测试账号</div>
+          <div className="user-stat__value">{formatCount(classification?.test)}</div>
+        </div>
+      </section>
+
       <div className="filter-bar">
+        <div className="filter-bar__type">
+          <Segmented
+            options={ACCOUNT_TYPE_OPTIONS}
+            value={accountType}
+            onChange={(value) => {
+              setAccountType(value);
+              setPage(1);
+            }}
+          />
+        </div>
         <div className="filter-bar__search">
           <Input
             icon="search"
@@ -269,6 +322,7 @@ export default function UsersPage() {
           onClick={() => {
             setPhone('');
             setNickname('');
+            setAccountType('all');
             setPage(1);
           }}
         >

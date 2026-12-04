@@ -1,4 +1,4 @@
-import type { UserMembership } from '../../types/users';
+import type { AccountType, UserMembership } from '../../types/users';
 
 export const EMPTY_TEXT = '—';
 export const NO_DATA_TEXT = '暂无数据';
@@ -91,6 +91,16 @@ export function formatCount(value: number | null | undefined): string {
 export function displayName(nickname: string | null | undefined, fallback = '未设置昵称'): string {
   const name = nickname?.trim();
   return name || fallback;
+}
+
+export function accountTypeLabel(accountType: AccountType | null | undefined): string {
+  if (accountType === 'test') return '测试账号';
+  if (accountType === 'normal') return '正式用户';
+  return EMPTY_TEXT;
+}
+
+export function isTestAccount(accountType: AccountType | null | undefined): boolean {
+  return accountType === 'test';
 }
 
 export function membershipTierLabel(tier: string | null | undefined): string {

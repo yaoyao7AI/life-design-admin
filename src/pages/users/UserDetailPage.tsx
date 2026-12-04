@@ -11,6 +11,7 @@ import {
 import { getAdminUser, parseUsersApiError } from '../../api/users';
 import type { AdminUserDetail } from '../../types/users';
 import {
+  accountTypeLabel,
   displayName,
   EMPTY_TEXT,
   formatCount,
@@ -19,6 +20,7 @@ import {
   formatPlaceField,
   formatPresenceTime,
   formatRegion,
+  isTestAccount,
   membershipStatusLabel,
   membershipStatusTone,
   membershipTierLabel,
@@ -179,10 +181,21 @@ export default function UserDetailPage() {
         <div className="editor-toolbar__title">用户详情</div>
       </div>
 
+      {isTestAccount(detail.accountType) && (
+        <div className="user-test-banner" role="status">
+          测试账号 · 请勿将其视为正式用户
+        </div>
+      )}
+
       <section className="user-detail-hero">
         <UserAvatar url={detail.avatar} name={detail.nickname} />
         <div className="user-detail-hero__meta">
-          <div className="user-detail-hero__name">{displayName(detail.nickname)}</div>
+          <div className="user-detail-hero__name-row">
+            <div className="user-detail-hero__name">{displayName(detail.nickname)}</div>
+            <Badge tone={isTestAccount(detail.accountType) ? 'warning' : 'neutral'} dot>
+              {accountTypeLabel(detail.accountType)}
+            </Badge>
+          </div>
           <div className="user-detail-hero__sub">
             ID {detail.id}
             {detail.phone ? ` · ${detail.phone}` : ' · 未绑定手机号'}
@@ -239,6 +252,7 @@ export default function UserDetailPage() {
           <CardBody>
             <div className="user-kv">
               <Kv label="用户ID" value={detail.id} />
+              <Kv label="账号类型" value={accountTypeLabel(detail.accountType)} />
               <Kv label="手机号" value={detail.phone || EMPTY_TEXT} />
               <Kv label="昵称" value={displayName(detail.nickname)} />
               <Kv label="头像" value={detail.avatar ? '已设置' : '未设置'} />

@@ -1,7 +1,9 @@
 import request from './request';
 import type {
+  AccountType,
   AdminUserDetail,
   AdminUserListItem,
+  UserClassification,
   UserCounts,
   UserListQuery,
   UserListResult,
@@ -92,6 +94,26 @@ const toSeconds = (value: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
+const asRecord = (value: unknown): BackendRecord =>
+  value && typeof value === 'object' && !Array.isArray(value) ? (value as BackendRecord) : {};
+
+const fromAccountType = (value: unknown): AccountType | null => {
+  const text = String(value ?? '').trim().toLowerCase();
+  if (text === 'normal' || text === 'test') return text;
+  return null;
+};
+
+const fromClassification = (raw: unknown): UserClassification | null => {
+  const source = asRecord(raw);
+  if (Object.keys(source).length === 0) return null;
+  return {
+    ready: source.ready === true,
+    all: toCount(source.all ?? source.total),
+    normal: toCount(source.normal),
+    test: toCount(source.test),
+  };
+};
+
 const fromPresence = (raw: BackendRecord): UserPresence => ({
   country: toNullableText(raw.country),
   province: toNullableText(raw.province),
@@ -108,6 +130,7 @@ const fromListItem = (raw: BackendRecord): AdminUserListItem => {
   const presence = fromPresence(raw);
   return {
     id: toStr(raw.id),
+    accountType: fromAccountType(raw.account_type ?? raw.accountType),
     phone: raw.phone == null || raw.phone === '' ? null : toStr(raw.phone),
     nickname: raw.nickname == null || raw.nickname === '' ? null : toStr(raw.nickname),
     avatar: raw.avatar == null || raw.avatar === '' ? null : toStr(raw.avatar),
@@ -123,9 +146,6 @@ const fromListItem = (raw: BackendRecord): AdminUserListItem => {
   };
 };
 
-const asRecord = (value: unknown): BackendRecord =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as BackendRecord) : {};
-
 const fromDetail = (raw: BackendRecord): AdminUserDetail => {
   const vision = asRecord(raw.vision);
   const longTerm = asRecord(raw.long_term ?? raw.longTerm);
@@ -135,6 +155,7 @@ const fromDetail = (raw: BackendRecord): AdminUserDetail => {
   const presence = fromPresence(raw);
   return {
     id: toStr(raw.id),
+    accountType: fromAccountType(raw.account_type ?? raw.accountType),
     phone: raw.phone == null || raw.phone === '' ? null : toStr(raw.phone),
     nickname: raw.nickname == null || raw.nickname === '' ? null : toStr(raw.nickname),
     avatar: raw.avatar == null || raw.avatar === '' ? null : toStr(raw.avatar),
@@ -174,6 +195,10 @@ const fromDetail = (raw: BackendRecord): AdminUserDetail => {
 };
 
 export const getAdminUsers = async (query: UserListQuery = {}): Promise<UserListResult> => {
+  const accountType =
+    query.accountType === 'normal' || query.accountType === 'test'
+      ? query.accountType
+      : undefined;
   const response = await request.get(USERS_BASE, {
     params: {
       page: query.page ?? 1,
@@ -181,6 +206,7 @@ export const getAdminUsers = async (query: UserListQuery = {}): Promise<UserList
       phone: query.phone || undefined,
       nickname: query.nickname || undefined,
       sort: query.sort || 'created_at_desc',
+      account_type: accountType,
     },
   });
   const data = unwrap<BackendRecord>(response.data);
@@ -199,6 +225,7 @@ export const getAdminUsers = async (query: UserListQuery = {}): Promise<UserList
     page: Number(pagination.page ?? query.page ?? 1) || 1,
     pageSize: Number(pagination.page_size ?? pagination.pageSize ?? query.pageSize ?? 20) || 20,
     totalPages: Number(pagination.total_pages ?? pagination.totalPages ?? 0) || 0,
+    classification: fromClassification(data.classification),
   };
 };
 

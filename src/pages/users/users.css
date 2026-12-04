@@ -54,6 +54,35 @@
   min-width: 0;
 }
 
+.user-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.filter-bar__type {
+  flex: 1 1 100%;
+  min-width: 280px;
+}
+
+.user-test-banner {
+  margin-bottom: var(--space-4);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.user-detail-hero__name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
 .user-detail-hero__name {
   font-size: var(--text-lg);
   font-weight: 650;
@@ -213,6 +242,7 @@
 }
 
 @media (max-width: 720px) {
+  .user-summary,
   .user-activity-card__row,
   .user-activity-card__metrics {
     grid-template-columns: 1fr;

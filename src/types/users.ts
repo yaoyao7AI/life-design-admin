@@ -31,8 +31,19 @@ export interface UserPresence {
   activeSeconds30d: number | null;
 }
 
+export type AccountType = 'normal' | 'test';
+export type AccountTypeFilter = 'all' | AccountType;
+
+export interface UserClassification {
+  ready: boolean;
+  all: number | null;
+  normal: number | null;
+  test: number | null;
+}
+
 export interface AdminUserListItem {
   id: string;
+  accountType: AccountType | null;
   phone: string | null;
   nickname: string | null;
   avatar: string | null;
@@ -49,6 +60,7 @@ export interface AdminUserListItem {
 
 export interface AdminUserDetail {
   id: string;
+  accountType: AccountType | null;
   phone: string | null;
   nickname: string | null;
   avatar: string | null;
@@ -94,6 +106,7 @@ export interface UserListQuery {
   phone?: string;
   nickname?: string;
   sort?: UserCreatedSort;
+  accountType?: AccountTypeFilter;
 }
 
 export interface UserListResult {
@@ -102,4 +115,5 @@ export interface UserListResult {
   page: number;
   pageSize: number;
   totalPages: number;
+  classification: UserClassification | null;
 }
