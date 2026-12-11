@@ -1,0 +1,114 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Card, Select, Table, type Column } from '../../components/ui';
+import { ApiClientError } from '../../api/errors';
+import { getActivities, type Activity } from '../../api/events/activities';
+import {
+  getActivityRegistrations,
+  type ActivityRegistration,
+} from '../../api/events/registrations';
+
+function formatWhen(value?: string | null): string {
+  if (!value) return '-';
+  return String(value).slice(0, 16).replace('T', ' ');
+}
+
+export default function OrganizerRegistrationsPage() {
+  const [rows, setRows] = useState<ActivityRegistration[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [activityId, setActivityId] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    Promise.all([
+      getActivityRegistrations(),
+      getActivities({ page: 1, pageSize: 100 }),
+    ])
+      .then(([registrations, activityPage]) => {
+        if (cancelled) return;
+        setRows(registrations);
+        setActivities(activityPage.list);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err instanceof ApiClientError ? err.message : '加载报名记录失败。');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const titles = useMemo(() => {
+    const map = new Map<string, string>();
+    activities.forEach((item) => map.set(String(item.id), item.title || `活动 ${item.id}`));
+    return map;
+  }, [activities]);
+
+  const visible = activityId
+    ? rows.filter((row) => String(row.activity_id ?? '') === activityId)
+    : rows;
+
+  const columns: Column<ActivityRegistration>[] = [
+    {
+      key: 'activity',
+      header: '活动',
+      render: (row) => titles.get(String(row.activity_id ?? '')) || row.activity_id || '-',
+    },
+    {
+      key: 'user_name',
+      header: '报名人',
+      render: (row) => row.user_name || '-',
+    },
+    {
+      key: 'user_phone',
+      header: '手机号',
+      render: (row) => row.user_phone || '-',
+    },
+    {
+      key: 'created_at',
+      header: '报名时间',
+      render: (row) => formatWhen(row.created_at),
+    },
+  ];
+
+  return (
+    <div className="events-page">
+      <div className="org-page__head">
+        <div>
+          <h1 className="org-page__title">报名记录</h1>
+          <p className="org-page__desc">只包含本组织活动下的报名。</p>
+        </div>
+      </div>
+      <Card className="org-card">
+        <div className="org-filters">
+          <div className="org-filters__field org-filters__field--status">
+            <Select
+              options={[
+                { value: '', label: '全部活动' },
+                ...activities.map((item) => ({
+                  value: String(item.id),
+                  label: item.title || `活动 ${item.id}`,
+                })),
+              ]}
+              value={activityId}
+              onChange={(e) => setActivityId(e.target.value)}
+            />
+          </div>
+        </div>
+        {error && <div className="org-notice org-notice--error">{error}</div>}
+        <Table
+          columns={columns}
+          data={visible}
+          loading={loading}
+          rowKey={(row) => String(row.id)}
+          empty="暂无报名记录"
+        />
+      </Card>
+    </div>
+  );
+}

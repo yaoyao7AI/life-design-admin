@@ -28,7 +28,15 @@ import EventsPlaceholderPage from './pages/events/EventsPlaceholderPage';
 import OrganizationsPage from './pages/events/OrganizationsPage';
 import UsersPage from './pages/users/UsersPage';
 import UserDetailPage from './pages/users/UserDetailPage';
+import ChangePasswordPage from './pages/Login/ChangePasswordPage';
+import OrganizerAccountsPage from './pages/system/OrganizerAccountsPage';
+import OrganizerLayout from './pages/organizer/OrganizerLayout';
+import OrganizerActivitiesPage from './pages/organizer/OrganizerActivitiesPage';
+import OrganizerActivityFormPage from './pages/organizer/OrganizerActivityFormPage';
+import OrganizerRegistrationsPage from './pages/organizer/OrganizerRegistrationsPage';
 import { EventsAuthProvider } from './events-auth/EventsAuthContext';
+import { OrganizerAuthProvider } from './organizer-auth/OrganizerAuthContext';
+import { useAuth } from './auth/useAuth';
 import './App.css';
 import './pages/Login/login.css';
 
@@ -66,6 +74,27 @@ function UsersGuard() {
   );
 }
 
+function OrganizerGuard() {
+  const { permissionsLoaded, hasPermission } = useAuth();
+  if (!permissionsLoaded) {
+    return (
+      <div className="auth-loading" role="status">
+        <div className="auth-loading__spinner" />
+        <p>正在加载权限…</p>
+      </div>
+    );
+  }
+  if (!hasPermission(PERMISSIONS.ORGANIZER_ACCESS)) {
+    return (
+      <div className="auth-organizer-hint">
+        <h1>没有主办方工作台权限</h1>
+        <p>当前账号不能进入主办方业务页面。</p>
+      </div>
+    );
+  }
+  return <Outlet />;
+}
+
 function App() {
   return (
     <BrowserRouter basename={routerBasename}>
@@ -75,6 +104,7 @@ function App() {
 
           <Route element={<ProtectedOutlet />}>
             <Route path="/console" element={<ConsolePage />} />
+            <Route path="/change-password" element={<ChangePasswordPage />} />
 
             {/* 成长运营中心 + 遗留成长后台页 */}
             <Route element={<GrowthGuard />}>
@@ -135,6 +165,7 @@ function App() {
               <Route element={<AdminLayout />}>
                 <Route path="/users" element={<UsersPage />} />
                 <Route path="/users/:id" element={<UserDetailPage />} />
+                <Route path="/system/organizer-accounts" element={<OrganizerAccountsPage />} />
               </Route>
             </Route>
 
@@ -198,6 +229,23 @@ function App() {
                     />
                   }
                 />
+              </Route>
+            </Route>
+
+            <Route element={<OrganizerGuard />}>
+              <Route
+                path="/organizer"
+                element={
+                  <OrganizerAuthProvider>
+                    <OrganizerLayout />
+                  </OrganizerAuthProvider>
+                }
+              >
+                <Route index element={<Navigate to="activities" replace />} />
+                <Route path="activities" element={<OrganizerActivitiesPage />} />
+                <Route path="activities/new" element={<OrganizerActivityFormPage />} />
+                <Route path="activities/:id/edit" element={<OrganizerActivityFormPage />} />
+                <Route path="registrations" element={<OrganizerRegistrationsPage />} />
               </Route>
             </Route>
           </Route>

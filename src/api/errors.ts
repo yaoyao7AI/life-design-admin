@@ -41,13 +41,53 @@ export function consumeAuthNotice(): string | null {
   }
 }
 
+const KNOWN_ERROR_CODES = [
+  'TOKEN_REVOKED',
+  'ACCOUNT_DISABLED',
+  'PASSWORD_CHANGE_REQUIRED',
+  'ORGANIZATION_NOT_APPROVED',
+  'ORGANIZATION_NOT_OPENABLE',
+  'ORGANIZATION_NOT_FOUND',
+  'INVALID_CREDENTIALS',
+  'VALIDATION_ERROR',
+] as const;
+
+export function readErrorCode(body?: {
+  message?: string;
+  code?: string;
+}): string | undefined {
+  if (!body) return undefined;
+  if (body.code && KNOWN_ERROR_CODES.includes(body.code as (typeof KNOWN_ERROR_CODES)[number])) {
+    return body.code;
+  }
+  if (
+    body.message &&
+    KNOWN_ERROR_CODES.includes(body.message as (typeof KNOWN_ERROR_CODES)[number])
+  ) {
+    return body.message;
+  }
+  return body.code;
+}
+
+export function messageForAuthCode(code: string | undefined, fallback: string): string {
+  if (code === 'TOKEN_REVOKED') return '登录凭证已失效，请重新登录';
+  if (code === 'ACCOUNT_DISABLED') return '账号已停用，请联系管理员';
+  if (code === 'PASSWORD_CHANGE_REQUIRED') return '请先修改密码后再继续';
+  if (code === 'ORGANIZATION_NOT_APPROVED') return '所属主办方尚未通过认证，暂时不能登录';
+  if (code === 'INVALID_CREDENTIALS') return '账号或密码错误';
+  return fallback;
+}
+
 function pickSafeClientMessage(
   status: number,
-  bodyMessage?: string
+  bodyMessage?: string,
+  code?: string
 ): string {
+  const known = messageForAuthCode(code, '');
+  if (known) return known;
   if (status === 401) return AUTH_MESSAGES.unauthorized;
   if (status === 403) return AUTH_MESSAGES.forbidden;
-  if (status === 400 || status === 422) {
+  if (status === 400 || status === 404 || status === 409 || status === 422) {
     if (
       bodyMessage &&
       bodyMessage.length < 80 &&
@@ -69,9 +109,9 @@ export function toApiClientError(error: unknown): ApiClientError {
     }
     const status = ax.response.status;
     const bodyMessage = ax.response.data?.message;
-    const code = ax.response.data?.code;
+    const code = readErrorCode(ax.response.data);
     return new ApiClientError(
-      pickSafeClientMessage(status, bodyMessage),
+      pickSafeClientMessage(status, bodyMessage, code),
       status,
       code
     );
@@ -84,7 +124,16 @@ export function toApiClientError(error: unknown): ApiClientError {
   return new ApiClientError(AUTH_MESSAGES.network, 0);
 }
 
-export function getLoginPath(): string {
+export function getAppPath(path: string): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
-  return `${base}/login`;
+  const suffix = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${suffix}`;
+}
+
+export function getLoginPath(): string {
+  return getAppPath('/login');
+}
+
+export function getChangePasswordPath(): string {
+  return getAppPath('/change-password');
 }

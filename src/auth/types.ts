@@ -14,6 +14,9 @@ export interface AdminUser {
   phone?: string | null;
   email?: string | null;
   role: AdminRole;
+  /** 总部为 null。主办方只采用登录接口返回值，不由页面传入。 */
+  organizationId: number | null;
+  mustChangePassword: boolean;
 }
 
 export interface AuthMeData {

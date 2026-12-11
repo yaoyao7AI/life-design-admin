@@ -1,0 +1,22 @@
+.revoke-notice {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.revoke-notice--applied {
+  background: #ecfdf3;
+  color: #166534;
+}
+
+.revoke-notice--pending {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.revoke-notice--skipped {
+  background: var(--color-bg);
+  color: var(--color-text-secondary, #3f3f46);
+}

@@ -1,5 +1,16 @@
-import type { AuthMeData, LoginResult } from '../auth/types';
+import type { AdminUser, AuthMeData, LoginResult } from '../auth/types';
 import { PERMISSIONS } from '../auth/permissions';
+
+function toAdminUser(
+  user: Omit<AdminUser, 'organizationId' | 'mustChangePassword'> &
+    Partial<Pick<AdminUser, 'organizationId' | 'mustChangePassword'>>
+): AdminUser {
+  return {
+    ...user,
+    organizationId: user.organizationId ?? null,
+    mustChangePassword: Boolean(user.mustChangePassword),
+  };
+}
 
 /**
  * 仅当 VITE_AUTH_MOCK=true 时启用。
@@ -19,7 +30,12 @@ export function isAuthMockEnabled(): boolean {
 
 const MOCK_USERS: Record<
   string,
-  { user: AuthMeData['user']; permissions: string[]; password: string }
+  {
+    user: Omit<AdminUser, 'organizationId' | 'mustChangePassword'> &
+      Partial<Pick<AdminUser, 'organizationId' | 'mustChangePassword'>>;
+    permissions: string[];
+    password: string;
+  }
 > = {
   super_admin: {
     password: '123456',
@@ -95,9 +111,12 @@ const MOCK_USERS: Record<
       id: 4,
       name: 'Organizer',
       identifier: 'organizer',
+      username: 'organizer',
       role: 'organizer',
+      organizationId: 1,
+      mustChangePassword: true,
     },
-    permissions: [],
+    permissions: [PERMISSIONS.ORGANIZER_ACCESS],
   },
   no_permission: {
     password: '123456',
@@ -153,7 +172,7 @@ export async function mockLogin(
     );
     return {
       token,
-      user: profile.user,
+      user: toAdminUser(profile.user),
       permissions: profile.permissions,
     };
   }
@@ -163,12 +182,12 @@ export async function mockLogin(
   const token = `mock-token-fallback-${Date.now()}`;
   const data = {
     token,
-    user: {
+    user: toAdminUser({
       ...fallback.user,
       id: 99,
       name: identifier.trim(),
       identifier: identifier.trim(),
-    },
+    }),
     permissions: fallback.permissions,
   };
   sessionStorage.setItem(
@@ -193,7 +212,10 @@ export async function mockGetMe(token: string): Promise<AuthMeData> {
       permissions: string[];
     };
     if (session.token === token) {
-      return { user: session.user, permissions: session.permissions };
+      return {
+        user: toAdminUser(session.user),
+        permissions: session.permissions,
+      };
     }
   }
 
@@ -203,13 +225,13 @@ export async function mockGetMe(token: string): Promise<AuthMeData> {
     const role = match[1];
     const byRole = Object.values(MOCK_USERS).find((u) => u.user.role === role);
     if (byRole) {
-      return { user: byRole.user, permissions: byRole.permissions };
+      return { user: toAdminUser(byRole.user), permissions: byRole.permissions };
     }
   }
 
   if (token.startsWith('mock-token-fallback-')) {
     return {
-      user: MOCK_USERS.super_admin.user,
+      user: toAdminUser(MOCK_USERS.super_admin.user),
       permissions: MOCK_USERS.super_admin.permissions,
     };
   }

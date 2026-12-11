@@ -103,6 +103,13 @@ export const primaryNav: NavItem[] = [
     icon: 'users',
     permission: PERMISSIONS.SYSTEM_ACCESS,
   },
+  {
+    key: 'organizer-accounts',
+    label: '主办方账号',
+    path: '/system/organizer-accounts',
+    icon: 'crown',
+    permission: PERMISSIONS.SYSTEM_ACCESS,
+  },
 ];
 
 /** 独立于分组之外的其他模块（如遗留的肯定语后台）。 */

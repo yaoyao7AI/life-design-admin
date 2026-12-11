@@ -2,8 +2,16 @@ import axios, {
   type AxiosError,
   type InternalAxiosRequestConfig,
 } from 'axios';
-import { ApiClientError, toApiClientError } from './errors';
+import { clearStoredToken } from '../auth/token';
 import {
+  ApiClientError,
+  getChangePasswordPath,
+  readErrorCode,
+  setAuthNotice,
+  toApiClientError,
+} from './errors';
+import {
+  blockEventsExchange,
   clearEventsToken,
   exchangeEventsSession,
   getEventsToken,
@@ -52,6 +60,51 @@ eventsRequest.interceptors.response.use(
   async (error: AxiosError) => {
     const status = error.response?.status;
     const config = error.config as RetriableConfig | undefined;
+
+    const body = error.response?.data as { message?: string; code?: string } | undefined;
+    const code = readErrorCode(body);
+
+    if (code === 'TOKEN_REVOKED') {
+      blockEventsExchange();
+      clearStoredToken();
+      setAuthNotice('登录凭证已失效，请重新登录');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('lda:unauthorized'));
+        window.location.assign(
+          `${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}/login`
+        );
+      }
+      return Promise.reject(
+        new ApiClientError('登录凭证已失效，请重新登录', 401, 'TOKEN_REVOKED')
+      );
+    }
+
+    if (code === 'ACCOUNT_DISABLED') {
+      blockEventsExchange();
+      clearEventsToken();
+      clearStoredToken();
+      setAuthNotice('账号已停用，请联系管理员');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('lda:unauthorized'));
+        window.location.assign(
+          `${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}/login`
+        );
+      }
+      return Promise.reject(
+        new ApiClientError('账号已停用，请联系管理员', 403, 'ACCOUNT_DISABLED')
+      );
+    }
+
+    if (code === 'PASSWORD_CHANGE_REQUIRED') {
+      blockEventsExchange();
+      clearEventsToken();
+      if (typeof window !== 'undefined' && !window.location.pathname.endsWith('/change-password')) {
+        window.location.assign(getChangePasswordPath());
+      }
+      return Promise.reject(
+        new ApiClientError('请先修改密码后再继续', 403, 'PASSWORD_CHANGE_REQUIRED')
+      );
+    }
 
     if (status === 401) {
       // 首次 401：清空 Events Token → 重新换票 → 用新 Token 重试原请求一次

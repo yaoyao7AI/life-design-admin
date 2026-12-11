@@ -2,7 +2,9 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { clearStoredToken, getStoredToken } from '../auth/token';
 import {
   AUTH_MESSAGES,
+  getChangePasswordPath,
   getLoginPath,
+  readErrorCode,
   setAuthNotice,
   toApiClientError,
 } from './errors';
@@ -61,9 +63,31 @@ request.interceptors.response.use(
       return Promise.reject(clientError);
     }
 
+    const body = error.response?.data as { message?: string; code?: string } | undefined;
+    const code = readErrorCode(body);
+
+    if (status === 401 && code === 'TOKEN_REVOKED') {
+      clearStoredToken();
+      redirectToLogin('登录凭证已失效，请重新登录');
+      return Promise.reject(clientError);
+    }
+
     if (status === 401) {
       clearStoredToken();
       redirectToLogin(AUTH_MESSAGES.unauthorized);
+      return Promise.reject(clientError);
+    }
+
+    if (status === 403 && code === 'ACCOUNT_DISABLED') {
+      clearStoredToken();
+      redirectToLogin('账号已停用，请联系管理员');
+      return Promise.reject(clientError);
+    }
+
+    if (status === 403 && code === 'PASSWORD_CHANGE_REQUIRED') {
+      if (typeof window !== 'undefined' && !window.location.pathname.endsWith('/change-password')) {
+        window.location.assign(getChangePasswordPath());
+      }
       return Promise.reject(clientError);
     }
 

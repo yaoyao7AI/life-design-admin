@@ -8,9 +8,10 @@ import {
 } from 'react';
 import * as authApi from '../api/auth';
 import { AUTH_MESSAGES, ApiClientError, getLoginPath } from '../api/errors';
+import { clearEventsToken } from '../events-auth/eventsTokenStore';
 import { hasPermission as checkPermission } from './permissions';
 import { clearStoredToken, getStoredToken, setStoredToken } from './token';
-import type { AdminUser, LoginPayload } from './types';
+import type { AdminUser, LoginPayload, LoginResult } from './types';
 
 export interface AuthContextValue {
   token: string | null;
@@ -18,24 +19,15 @@ export interface AuthContextValue {
   permissions: string[];
   permissionsLoaded: boolean;
   isAuthenticated: boolean;
-  /** 若已跳转外部主办方后台则返回 null */
-  login: (payload: LoginPayload) => Promise<AdminUser | null>;
+  login: (payload: LoginPayload) => Promise<AdminUser>;
+  /** 修改密码后替换 Admin Token，并清掉内存中的 Events Token。 */
+  replaceSession: (result: LoginResult) => void;
   logout: () => Promise<void>;
   hasPermission: (code: string) => boolean;
   refreshMe: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
-
-async function redirectOrganizerIfNeeded(role: string | undefined): Promise<boolean> {
-  if (role !== 'organizer') return false;
-  const url = import.meta.env.VITE_ORGANIZER_ADMIN_URL as string | undefined;
-  if (url) {
-    window.location.href = url;
-    return true;
-  }
-  return false;
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => getStoredToken());
@@ -70,7 +62,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCurrentUser(me.user);
       setPermissions(me.permissions ?? []);
       setPermissionsLoaded(true);
-      await redirectOrganizerIfNeeded(me.user.role);
     } catch (err) {
       resetAuth();
       // 401/403 已由 request 拦截器跳转；此处兜底确保登录页可见
@@ -105,13 +96,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCurrentUser(result.user);
     setPermissions(result.permissions ?? []);
     setPermissionsLoaded(true);
-
-    const redirected = await redirectOrganizerIfNeeded(result.user.role);
-    if (redirected) return null;
     return result.user;
   }, []);
 
+  const replaceSession = useCallback((result: LoginResult) => {
+    clearEventsToken();
+    setStoredToken(result.token);
+    setToken(result.token);
+    setCurrentUser(result.user);
+    setPermissions(result.permissions ?? []);
+    setPermissionsLoaded(true);
+  }, []);
+
   const logout = useCallback(async () => {
+    clearEventsToken();
     try {
       await authApi.logout();
     } finally {
@@ -135,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       permissionsLoaded,
       isAuthenticated: Boolean(token && currentUser),
       login,
+      replaceSession,
       logout,
       hasPermission,
       refreshMe,
@@ -145,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       permissions,
       permissionsLoaded,
       login,
+      replaceSession,
       logout,
       hasPermission,
       refreshMe,

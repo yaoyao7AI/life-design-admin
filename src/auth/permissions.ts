@@ -3,6 +3,7 @@ export const PERMISSIONS = {
   GROWTH_ACCESS: 'center.growth.access',
   EVENTS_ACCESS: 'center.events.access',
   SYSTEM_ACCESS: 'center.system.access',
+  ORGANIZER_ACCESS: 'center.organizer.access',
 } as const;
 
 export type PermissionCode =

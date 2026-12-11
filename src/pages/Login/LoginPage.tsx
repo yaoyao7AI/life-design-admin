@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Button, FormField, Input } from '../../components/ui';
 import { useAuth } from '../../auth/useAuth';
+import { homePathFor } from '../../auth/homePath';
 import { consumeAuthNotice, toApiClientError } from '../../api/errors';
 import './login.css';
 
@@ -19,8 +20,8 @@ export default function LoginPage() {
     if (notice) setError(notice);
   }, []);
 
-  if (permissionsLoaded && isAuthenticated && currentUser?.role !== 'organizer') {
-    return <Navigate to="/console" replace />;
+  if (permissionsLoaded && isAuthenticated) {
+    return <Navigate to={homePathFor(currentUser)} replace />;
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -29,8 +30,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login({ identifier: identifier.trim(), password });
-      if (!user) return;
-      navigate('/console', { replace: true });
+      navigate(homePathFor(user), { replace: true });
     } catch (err) {
       setError(toApiClientError(err).message);
     } finally {

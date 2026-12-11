@@ -15,6 +15,7 @@ import {
   clearEventsToken,
   exchangeEventsSession,
   getEventsSnapshot,
+  resetEventsExchanger,
   subscribeEvents,
 } from './eventsTokenStore';
 import type { EventsAuthContextValue } from './types';
@@ -58,6 +59,10 @@ export function EventsAuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    resetEventsExchanger();
   }, []);
 
   useEffect(() => {

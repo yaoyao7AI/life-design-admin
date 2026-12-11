@@ -116,6 +116,14 @@
   color: var(--color-text);
 }
 
+button.events-sidebar__back {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
 .events-backdrop {
   display: none;
 }
@@ -387,10 +395,18 @@
   max-height: 90vh;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg, 0 20px 40px rgba(17, 24, 39, 0.2));
+}
+
+.org-modal__panel > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 90vh;
 }
 
 .org-modal__header {
@@ -432,6 +448,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .org-modal__error {
