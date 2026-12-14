@@ -22,6 +22,7 @@ export default function OrganizerActivityFormPage() {
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -38,6 +39,7 @@ export default function OrganizerActivityFormPage() {
       })
       .catch((err) => {
         if (cancelled) return;
+        setUnavailable(true);
         setError(err instanceof ApiClientError ? err.message : '加载活动失败。');
       })
       .finally(() => {
@@ -87,6 +89,13 @@ export default function OrganizerActivityFormPage() {
       <Card>
         {loading ? (
           <p className="org-page__desc">正在加载活动…</p>
+        ) : unavailable ? (
+          <div className="org-form">
+            <div className="org-notice org-notice--error">{error}</div>
+            <Button type="button" variant="ghost" onClick={() => navigate('/organizer/activities')}>
+              返回列表
+            </Button>
+          </div>
         ) : (
           <form className="org-form" onSubmit={handleSubmit}>
             <FormField label="活动名称" required>
