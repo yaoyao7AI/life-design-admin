@@ -7,6 +7,7 @@ import {
   updateActivity,
   type Activity,
 } from '../../api/events/activities';
+import { formatEventWhen as formatWhen } from '../events/activityFormat';
 
 const PAGE_SIZE = 10;
 
@@ -28,11 +29,6 @@ function statusTone(status: string): 'neutral' | 'success' | 'warning' {
   if (status === 'published') return 'success';
   if (status === 'draft') return 'warning';
   return 'neutral';
-}
-
-function formatWhen(value?: string | null): string {
-  if (!value) return '-';
-  return String(value).slice(0, 16).replace('T', ' ');
 }
 
 export default function OrganizerActivitiesPage() {

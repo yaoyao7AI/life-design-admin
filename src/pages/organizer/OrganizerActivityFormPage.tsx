@@ -8,19 +8,7 @@ import {
   updateActivity,
   type ActivityInput,
 } from '../../api/events/activities';
-
-function toInputValue(value?: string | null): string {
-  if (!value) return '';
-  const text = String(value).replace(' ', 'T');
-  return text.length >= 16 ? text.slice(0, 16) : text;
-}
-
-function toApiDateTime(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  const normalized = trimmed.replace('T', ' ');
-  return normalized.length === 16 ? `${normalized}:00` : normalized;
-}
+import { toApiDateTime, toDateTimeInput } from '../events/activityFormat';
 
 export default function OrganizerActivityFormPage() {
   const { id } = useParams();
@@ -43,8 +31,8 @@ export default function OrganizerActivityFormPage() {
       .then((activity) => {
         if (cancelled) return;
         setTitle(activity.title || '');
-        setStartTime(toInputValue(activity.start_time));
-        setEndTime(toInputValue(activity.end_time));
+        setStartTime(toDateTimeInput(activity.start_time));
+        setEndTime(toDateTimeInput(activity.end_time));
         setLocation(activity.location || '');
         setDescription(activity.description || '');
       })

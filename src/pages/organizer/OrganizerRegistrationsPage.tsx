@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Card, Select, Table, type Column } from '../../components/ui';
+import { useNavigate } from 'react-router-dom';
+import { Button, Card, Select, Table, type Column } from '../../components/ui';
 import { ApiClientError } from '../../api/errors';
 import { getActivities, type Activity } from '../../api/events/activities';
 import {
   getActivityRegistrations,
   type ActivityRegistration,
 } from '../../api/events/registrations';
-
-function formatWhen(value?: string | null): string {
-  if (!value) return '-';
-  return String(value).slice(0, 16).replace('T', ' ');
-}
+import { formatEventWhen as formatWhen } from '../events/activityFormat';
 
 export default function OrganizerRegistrationsPage() {
+  const navigate = useNavigate();
   const [rows, setRows] = useState<ActivityRegistration[]>([]);
   const [activities, setActivities] = useState<Activity[]>([]);
   const [activityId, setActivityId] = useState('');
@@ -73,6 +71,16 @@ export default function OrganizerRegistrationsPage() {
       key: 'created_at',
       header: '报名时间',
       render: (row) => formatWhen(row.created_at),
+    },
+    {
+      key: 'action',
+      header: '操作',
+      align: 'right',
+      render: (row) => (
+        <Button size="sm" variant="ghost" onClick={() => navigate(`/organizer/registrations/${row.id}`)}>
+          详情
+        </Button>
+      ),
     },
   ];
 

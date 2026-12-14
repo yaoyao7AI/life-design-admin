@@ -38,3 +38,14 @@ export async function getActivityRegistrations(): Promise<ActivityRegistration[]
     throw toApiClientError(err);
   }
 }
+
+export async function getActivityRegistration(
+  id: number | string
+): Promise<ActivityRegistration> {
+  try {
+    const { data } = await eventsRequest.get(`/api/activity_registrations/${id}`);
+    return normalizeRegistration((data?.data ?? {}) as Record<string, unknown>);
+  } catch (err) {
+    throw toApiClientError(err);
+  }
+}

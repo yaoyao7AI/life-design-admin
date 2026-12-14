@@ -26,6 +26,11 @@ import EventsLayout from './pages/events/EventsLayout';
 import EventsHomePage from './pages/events/EventsHomePage';
 import EventsPlaceholderPage from './pages/events/EventsPlaceholderPage';
 import OrganizationsPage from './pages/events/OrganizationsPage';
+import ActivitiesPage from './pages/events/ActivitiesPage';
+import ActivityFormPage from './pages/events/ActivityFormPage';
+import ActivityDetailPage from './pages/events/ActivityDetailPage';
+import RegistrationsPage from './pages/events/RegistrationsPage';
+import RegistrationDetailPage from './pages/events/RegistrationDetailPage';
 import UsersPage from './pages/users/UsersPage';
 import UserDetailPage from './pages/users/UserDetailPage';
 import ChangePasswordPage from './pages/Login/ChangePasswordPage';
@@ -181,24 +186,20 @@ function App() {
               >
                 <Route index element={<EventsHomePage />} />
                 <Route path="organizations" element={<OrganizationsPage />} />
+                <Route path="activities/new" element={<ActivityFormPage />} />
+                <Route path="activities/:id/edit" element={<ActivityFormPage />} />
+                <Route path="activities/:id" element={<ActivityDetailPage />} />
+                <Route path="activities" element={<ActivitiesPage />} />
                 <Route
-                  path="activities"
+                  path="registrations/:id"
                   element={
-                    <EventsPlaceholderPage
-                      title="全部活动"
-                      description="查看与运营平台全部活动。"
+                    <RegistrationDetailPage
+                      backTo="/events/registrations"
+                      activityHref={(activityId) => `/events/activities/${activityId}`}
                     />
                   }
                 />
-                <Route
-                  path="registrations"
-                  element={
-                    <EventsPlaceholderPage
-                      title="报名管理"
-                      description="查看与处理活动报名记录。"
-                    />
-                  }
-                />
+                <Route path="registrations" element={<RegistrationsPage />} />
                 <Route
                   path="users"
                   element={
@@ -246,6 +247,15 @@ function App() {
                 <Route path="activities/new" element={<OrganizerActivityFormPage />} />
                 <Route path="activities/:id/edit" element={<OrganizerActivityFormPage />} />
                 <Route path="registrations" element={<OrganizerRegistrationsPage />} />
+                <Route
+                  path="registrations/:id"
+                  element={
+                    <RegistrationDetailPage
+                      backTo="/organizer/registrations"
+                      activityHref={(activityId) => `/organizer/activities/${activityId}/edit`}
+                    />
+                  }
+                />
               </Route>
             </Route>
           </Route>

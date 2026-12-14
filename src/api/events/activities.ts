@@ -102,6 +102,27 @@ export async function createActivity(input: ActivityInput): Promise<Activity> {
   }
 }
 
+/** 总部创建时必须指定组织。主办方创建仍走 createActivity，由服务端写入绑定组织。 */
+export async function createHeadquartersActivity(
+  input: ActivityInput & { organization_id: number }
+): Promise<Activity> {
+  try {
+    const body: Record<string, unknown> = {
+      title: input.title,
+      status: input.status ?? 'draft',
+      organization_id: input.organization_id,
+    };
+    if (input.start_time) body.start_time = input.start_time;
+    if (input.end_time) body.end_time = input.end_time;
+    if (input.location) body.location = input.location;
+    if (input.description) body.description = input.description;
+    const { data } = await eventsRequest.post('/api/activities', body);
+    return normalizeActivity((data?.data ?? {}) as Record<string, unknown>);
+  } catch (err) {
+    throw toApiClientError(err);
+  }
+}
+
 export async function updateActivity(
   id: number | string,
   input: Partial<ActivityInput>

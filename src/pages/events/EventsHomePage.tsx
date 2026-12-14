@@ -17,8 +17,7 @@ export default function EventsHomePage() {
         />
         <CardBody>
           <p className="events-page__hint">
-            V1 为占位首页。活动数据将对接独立活动后端 API，跨后端鉴权方案确认后再接入真实
-            CRUD。
+            主办方、活动和报名使用活动服务的现有接口。用户、财务和审核仍未开放。
           </p>
           <ul className="events-page__links">
             {quickLinks.map((item) => (
